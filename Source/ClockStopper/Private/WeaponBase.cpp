@@ -6,14 +6,18 @@ AWeaponBase::AWeaponBase()
 
 }
 
-// Called when the game starts or when spawned
 void AWeaponBase::BeginPlay()
 {
 	Super::BeginPlay();
 	
 }
 
-// Called every frame
+void AWeaponBase::UseWeapon()
+{
+	if (GEngine)
+		GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("Pew Pew"));
+}
+
 void AWeaponBase::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);

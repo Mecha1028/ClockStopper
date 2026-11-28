@@ -1,4 +1,5 @@
 #include "Player_WeaponManager.h"
+#include "WeaponBase.h"
 
 UPlayer_WeaponManager::UPlayer_WeaponManager()
 {
@@ -23,9 +24,10 @@ void UPlayer_WeaponManager::GetWeaponData()
 
 void UPlayer_WeaponManager::UseActiveWeapon()
 {
-
-
-
+	if (IsValid(ActiveWeapon))
+	{
+		ActiveWeapon->UseWeapon();
+	}
 }
 
 void UPlayer_WeaponManager::SetActiveWeapon()
