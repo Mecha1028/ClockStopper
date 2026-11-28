@@ -14,7 +14,7 @@ public:
 	UPlayer_WeaponManager();
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	AWeaponBase* ActiveWeapon;
+	AWeaponBase ActiveWeapon;
 
 	void GetWeaponData();
 
