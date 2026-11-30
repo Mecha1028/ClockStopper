@@ -62,6 +62,7 @@ public:
 	}
 	FVector CellToWorld(int32 X, int32 Y, const FVector& Origin) const;
 	bool WorldToCell(const FVector& WorldPos, const FVector& Origin, int32& OutX, int32& OutY) const;
+	bool FindNearestValidCell(int32 StartX, int32 StartY, int32 Radius, int32& OutX, int32& OutY) const;
 
 	void MarkObstacles(UWorld* World, const FVector& Origin, AActor* ActorToIgnore);
 

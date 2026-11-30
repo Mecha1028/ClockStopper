@@ -37,6 +37,28 @@ bool FlowFieldGrid::WorldToCell(const FVector& WorldPos, const FVector& Origin, 
 	return BoundsCheck;
 }
 
+bool FlowFieldGrid::FindNearestValidCell(int32 StartX, int32 StartY, int32 Radius, int32& OutX, int32& OutY) const {
+	for (int32 DirectionX = -Radius; DirectionX <= Radius; DirectionX++) {
+		for (int32 DirectionY = -Radius; DirectionY <= Radius; DirectionY++) {
+			if (DirectionX == 0 && DirectionY == 0) {
+				continue;
+			}
+			int32 NewX = StartX + DirectionX;
+			int32 NewY = StartY + DirectionY;
+			if (!IsCellWalkable(NewX, NewY)) {
+				continue;
+			}
+			if (Cells[ToIndex(NewX, NewY)].FlowVector.IsNearlyZero()) {
+				continue;
+			}
+			OutX = NewX;
+			OutY = NewY;
+			return true;
+		}
+	}
+	return false;
+}
+
 void FlowFieldGrid::MarkObstacles(UWorld* World, const FVector& Origin, AActor* ActorToIgnore) {
 	if (!World) {
 		return;
@@ -165,59 +187,34 @@ void FlowFieldGrid::BuildFlowField(FIntPoint Goal) {
 				continue;
 			}
 
-			uint16 IntEast = 0;
-			uint16 IntWest = 0;
-			uint16 IntNorth = 0;
-			uint16 IntSouth = 0;
-			bool bEast = GetNeighbourIntegration(X + 1, Y, IntEast);
-			bool bWest = GetNeighbourIntegration(X - 1, Y, IntWest);
-			bool bNorth = GetNeighbourIntegration(X, Y + 1, IntNorth);
-			bool bSouth = GetNeighbourIntegration(X, Y - 1, IntSouth);
+			FVector2D FlowTotal(0, 0);
 
-			int32 DirectionX = 0;
-			int32 DirectionY = 0;
-
-			if (bEast && bWest) {
-				DirectionX = (int32)IntEast - (int32)IntWest;
-			}
-			else if (bEast) {
-				DirectionX = (int32)IntEast - (int32)CurrentCell.Integration;
-			}
-			else if (bWest) {
-				DirectionX = (int32)CurrentCell.Integration - (int32)IntWest;
-			}
-			if (bNorth && bSouth) {
-				DirectionY = (int32)IntNorth - (int32)IntSouth;
-			}
-			else if (bNorth) {
-				DirectionY = (int32)IntNorth - (int32)CurrentCell.Integration;
-			}
-			else if (bSouth) {
-				DirectionY = (int32)CurrentCell.Integration - (int32)IntSouth;
-			}
-
-			if (DirectionX != 0 && DirectionY != 0) {
-				int32 StepX = FMath::Sign(DirectionX);
-				int32 StepY = FMath::Sign(DirectionY);
-				int32 MidX = X - StepX;
-				int32 MidY = Y - StepY;
-				bool bMidXWalkable = IsCellWalkable(MidX, Y);
-				bool bMidYWalkable = IsCellWalkable(X, MidY);
-
-				if (!bMidXWalkable && !bMidYWalkable) {
-					DirectionX = 0;
-					DirectionY = 0;
+			for (const FIntPoint& Offset: NeighbourOffsets) {
+				int32 NewX = X + Offset.X;
+				int32 NewY = Y + Offset.Y;
+				bool bDiagonal = (Offset.X != 0 && Offset.Y != 0);
+				if (bDiagonal) {
+					if (!IsCellWalkable(X + Offset.X,Y) || !IsCellWalkable(X, Y + Offset.Y)) {
+						continue;
+					}
 				}
-				else if (!bMidXWalkable && bMidYWalkable) {
-					DirectionX = 0;
+				if (!IsCellWalkable(NewX,NewY)) {
+					continue;
 				}
-				else if (bMidXWalkable && !bMidYWalkable) {
-					DirectionY = 0;
+				int32 NeighbourIntegration = Cells[ToIndex(NewX, NewY)].Integration;
+				if (NeighbourIntegration >= CurrentCell.Integration) {
+					continue;
 				}
+				float Weight = (float)(CurrentCell.Integration - NeighbourIntegration);
+				FlowTotal += FVector2D(Offset.X, Offset.Y) * Weight;
 			}
 
-			FVector2D Flow(-(double)DirectionX, -(double)DirectionY);
-			Cells[ToIndex(X,Y)].FlowVector = Flow.GetSafeNormal();
+			if (FlowTotal.IsNearlyZero()) {
+				Cells[ToIndex(X, Y)].FlowVector = FVector2D::ZeroVector;
+			}
+			else {
+				Cells[ToIndex(X, Y)].FlowVector = FlowTotal.GetSafeNormal();
+			}
 		}
 	}
 }

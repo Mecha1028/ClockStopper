@@ -16,6 +16,7 @@ struct FAgentData {
 	FVector FlowDirection = FVector::ZeroVector;
 	float Speed = 300.f;
 	bool bActive = true;
+	int32 StuckFrames = 0;
 };
 
 class UStaticMesh;
@@ -34,6 +35,10 @@ public:
 	UStaticMesh* AgentMesh;
 	UPROPERTY(VisibleAnywhere, Category = "Agents")
 	UInstancedStaticMeshComponent* AgentInstances;
+	UPROPERTY(VisibleAnywhere, Category = "Agents")
+	int32 UnstickThreshold = 10;
+	UPROPERTY(VisibleAnywhere, Category = "Agents")
+	int32 UnstickSearchRadius = 2;
 
 	TArray<FAgentData> Agents;
 

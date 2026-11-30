@@ -122,11 +122,30 @@ void AFlowFieldAgentManager::Tick(float DeltaTime) {
 				Agents[i].Position.Y = ProposedPosition.Y;
 			}
 		}
-		if (!Agents[i].Position.FVector::Equals(StartPosition, 0.01)) {
-			FVector PushDirection(-Sampled.X,-Sampled.Y,0.f);
-			FVector PushPosition = Agents[i].Position + PushDirection * Agents[i].Speed * DeltaTime * 0.5f;
-			if (Volume->Grid.IsWorldPositionWalkable(PushPosition, Origin)) {
-				Agents[i].Position = PushPosition;
+
+		bool bMoved = !Agents[i].Position.Equals(StartPosition, 0.01);
+		if (bMoved) {
+			Agents[i].StuckFrames = 0;
+		}
+		else {
+			Agents[i].StuckFrames++;
+			if (Agents[i].StuckFrames <= UnstickThreshold) {
+				FVector PushDirection(-Sampled.X, -Sampled.Y, 0.f);
+				FVector PushPosition = Agents[i].Position + PushDirection * Agents[i].Speed * DeltaTime * 0.5f;
+				if (Volume->Grid.IsWorldPositionWalkable(PushPosition, Origin)) {
+					Agents[i].Position = PushPosition;
+				}
+			}
+			else {
+				int32 FoundX, FoundY;
+				if (Volume->Grid.FindNearestValidCell(CellX, CellY, UnstickSearchRadius, FoundX, FoundY)) {
+					Agents[i].Position = Volume->Grid.CellToWorld(FoundX, FoundY, Origin);
+					Agents[i].StuckFrames = 0;
+				}
+				else {
+					Agents[i].bActive = false;
+					continue;
+				}
 			}
 		}
 		Agents[i].Position.Z = Volume->Grid.GetHeightAtWorldPosition(Agents[i].Position, Origin) + 50.f;
