@@ -19,14 +19,17 @@ void AWeaponBase::UseWeapon()
 {
 	
 	UWorld* World = GetWorld();
-	if (World && WeaponProjectile)
+	APawn* InstigatorPawn = GetInstigator();
+	UStaticMeshComponent* PlayerWeapon = InstigatorPawn->FindComponentByTag<UStaticMeshComponent>(FName("PlayerWeapon"));
+
+	if (World && WeaponProjectile && InstigatorPawn)
 	{
-		const FRotator SpawnRotation = GetActorRotation();
-		const FVector SpawnLocation = GetActorLocation();
+		const FRotator SpawnRotation = PlayerWeapon->GetComponentRotation();
+		const FVector SpawnLocation = PlayerWeapon->GetComponentLocation();
 
 		FActorSpawnParameters SpawnParams;
 		SpawnParams.Owner = this;
-		SpawnParams.Instigator = GetInstigator();
+		SpawnParams.Instigator = InstigatorPawn;
 		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
 
 		World->SpawnActor<AActor>(WeaponProjectile, SpawnLocation, SpawnRotation, SpawnParams);
