@@ -1,5 +1,6 @@
 #pragma once
 
+#include <WeaponBase.h>
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "Player_WeaponManager.generated.h"
@@ -13,16 +14,17 @@ class CLOCKSTOPPER_API UPlayer_WeaponManager : public UActorComponent
 public:	
 	UPlayer_WeaponManager();
 
-//	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-//	AWeaponBase* ActiveWeapon;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	AWeaponBase* ActiveWeapon;
 
-	void GetWeaponData();
+	UFUNCTION(BlueprintCallable)
+	UPDA_Weapons* GetWeaponData(AWeaponBase* TargetWeapon);
 
 	UFUNCTION(BlueprintCallable)
 	void UseActiveWeapon();
 
 	UFUNCTION(BlueprintCallable)
-	void SetActiveWeapon();
+	void SetActiveWeapon(AWeaponBase* TargetWeapon);
 
 protected:
 	virtual void BeginPlay() override;

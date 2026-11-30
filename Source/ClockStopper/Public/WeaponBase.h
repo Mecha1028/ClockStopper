@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "PDA_Weapons.h"
 #include "WeaponBase.generated.h"
 
 UCLASS()
@@ -14,9 +15,15 @@ public:
 
 	UFUNCTION()
 	void UseWeapon();
-
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
+	TSoftObjectPtr<UPDA_Weapons> WeaponData;
+	
 protected:
 	virtual void BeginPlay() override;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	USceneComponent* DefaultSceneRoot;
 
 public:	
 	virtual void Tick(float DeltaTime) override;

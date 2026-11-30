@@ -1,5 +1,6 @@
 #include "Player_WeaponManager.h"
 #include "WeaponBase.h"
+#include "PDA_Weapons.h"
 
 UPlayer_WeaponManager::UPlayer_WeaponManager()
 {
@@ -15,26 +16,25 @@ void UPlayer_WeaponManager::BeginPlay()
 	
 }
 
-void UPlayer_WeaponManager::GetWeaponData()
+UPDA_Weapons* UPlayer_WeaponManager::GetWeaponData(AWeaponBase* TargetWeapon)
 {
+	if (!IsValid(TargetWeapon)) return nullptr;
 
-
-
+	return TargetWeapon->WeaponData.LoadSynchronous();
 }
 
 void UPlayer_WeaponManager::UseActiveWeapon()
 {
-	//if (IsValid(ActiveWeapon))
-	//{
-	//	ActiveWeapon->UseWeapon();
-	//}
+	if (!IsValid(ActiveWeapon)) return;
+	
+	ActiveWeapon->UseWeapon();
 }
 
-void UPlayer_WeaponManager::SetActiveWeapon()
+void UPlayer_WeaponManager::SetActiveWeapon(AWeaponBase* TargetWeapon)
 {
+	if (!IsValid(TargetWeapon)) return;
 
-
-
+	ActiveWeapon = TargetWeapon;
 }
 
 void UPlayer_WeaponManager::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
