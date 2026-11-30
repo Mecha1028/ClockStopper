@@ -24,10 +24,10 @@ void UPlayer_WeaponManager::GetWeaponData()
 
 void UPlayer_WeaponManager::UseActiveWeapon()
 {
-	if (IsValid(ActiveWeapon))
-	{
-		ActiveWeapon->UseWeapon();
-	}
+	//if (IsValid(ActiveWeapon))
+	//{
+	//	ActiveWeapon->UseWeapon();
+	//}
 }
 
 void UPlayer_WeaponManager::SetActiveWeapon()

@@ -13,8 +13,8 @@ class CLOCKSTOPPER_API UPlayer_WeaponManager : public UActorComponent
 public:	
 	UPlayer_WeaponManager();
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	AWeaponBase* ActiveWeapon;
+//	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+//	AWeaponBase* ActiveWeapon;
 
 	void GetWeaponData();
 

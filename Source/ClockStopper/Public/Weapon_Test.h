@@ -8,14 +8,14 @@ UCLASS()
 class CLOCKSTOPPER_API AWeapon_Test : public AWeaponBase
 {
 	GENERATED_BODY()
-
-public:
+	
+public:	
 	AWeapon_Test();
 
 protected:
 	virtual void BeginPlay() override;
 
-public:
+public:	
 	virtual void Tick(float DeltaTime) override;
 
 };
