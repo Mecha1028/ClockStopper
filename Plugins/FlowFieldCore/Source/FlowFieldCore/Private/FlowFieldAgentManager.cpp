@@ -87,9 +87,15 @@ void AFlowFieldAgentManager::Tick(float DeltaTime) {
 			Agents[i].bActive = false;
 			continue;
 		}
+
+		int32 DirectionX = FMath::Abs(CellX - Volume->Goal.X);
+		int32 DirectionY = FMath::Abs(CellY - Volume->Goal.Y);
+		if (DirectionX <= ArrivalCellRadius && DirectionY <= ArrivalCellRadius) {
+			continue;
+		}
+
 		float FractionX = GridX - CellX;
 		float FractionY = GridY - CellY;
-
 		FVector2D BottomLeft = Volume->Grid.GetCellFlow(CellX, CellY);
 		FVector2D BottomRight = Volume->Grid.GetCellFlow(CellX + 1, CellY);
 		FVector2D TopLeft = Volume->Grid.GetCellFlow(CellX, CellY + 1);
@@ -101,6 +107,25 @@ void AFlowFieldAgentManager::Tick(float DeltaTime) {
 		if (Sampled.IsNearlyZero()) {
 			Agents[i].bActive = false;
 			continue;
+		}
+
+		FVector2D SeparationDirection(0, 0);
+		for (int32 j = 0; j < Agents.Num(); j++) {
+			if (i == j) {
+				continue;
+			}
+			if (!Agents[j].bActive) {
+				continue;
+			}
+			FVector2D ToNeighbour(Agents[j].Position.X - Agents[i].Position.X, Agents[j].Position.Y - Agents[i].Position.Y);
+			float Distance = ToNeighbour.Size();
+			if (Distance >= SeparationRadius) {
+				continue;
+			}
+			if (Distance <= 0.01) {
+				//SeparationDirection += FMath::RandRange(1, 5); //TO DO
+				continue;
+			}
 		}
 
 		FVector ProposedPosition = Agents[i].Position + FVector(Sampled.X, Sampled.Y, 0.f) * Agents[i].Speed * DeltaTime;

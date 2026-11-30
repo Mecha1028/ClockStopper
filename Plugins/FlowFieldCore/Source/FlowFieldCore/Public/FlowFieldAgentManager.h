@@ -39,6 +39,12 @@ public:
 	int32 UnstickThreshold = 10;
 	UPROPERTY(VisibleAnywhere, Category = "Agents")
 	int32 UnstickSearchRadius = 2;
+	UPROPERTY(VisibleAnywhere, Category = "Agents")
+	int32 ArrivalCellRadius = 1;
+	UPROPERTY(VisibleAnywhere, Category = "Agents")
+	float SeparationRadius = 80.f;
+	UPROPERTY(VisibleAnywhere, Category = "Agents")
+	float SeparationStrength = 1.5f;
 
 	TArray<FAgentData> Agents;
 
