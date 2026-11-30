@@ -13,9 +13,6 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	FString WeaponName;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	TSubclassOf<AActor> WeaponProjectile;
-
 	virtual FPrimaryAssetId GetPrimaryAssetId() const override
 	{
 		return FPrimaryAssetId("WeaponData", GetFName());

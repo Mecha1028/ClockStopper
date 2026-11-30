@@ -1,4 +1,5 @@
 #include "WeaponBase.h"
+#include "PDA_Weapons.h"
 
 AWeaponBase::AWeaponBase()
 {
@@ -16,8 +17,21 @@ void AWeaponBase::BeginPlay()
 
 void AWeaponBase::UseWeapon()
 {
-	if (GEngine)
-		GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("Pew Pew"));
+	
+	UWorld* World = GetWorld();
+	if (World && WeaponProjectile)
+	{
+		const FRotator SpawnRotation = GetActorRotation();
+		const FVector SpawnLocation = GetActorLocation();
+
+		FActorSpawnParameters SpawnParams;
+		SpawnParams.Owner = this;
+		SpawnParams.Instigator = GetInstigator();
+		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
+
+		World->SpawnActor<AActor>(WeaponProjectile, SpawnLocation, SpawnRotation, SpawnParams);
+	}
+	
 }
 
 void AWeaponBase::Tick(float DeltaTime)

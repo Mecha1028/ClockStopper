@@ -19,6 +19,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
 	TSoftObjectPtr<UPDA_Weapons> WeaponData;
 	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
+	UClass* WeaponProjectile;
+	
 protected:
 	virtual void BeginPlay() override;
 	
