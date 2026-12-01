@@ -17,6 +17,7 @@ struct FAgentData {
 	float Speed = 300.f;
 	bool bActive = true;
 	int32 StuckFrames = 0;
+	float HeadingYaw = 0.f;
 };
 
 class UStaticMesh;
@@ -30,7 +31,7 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Agents")
 	AFlowFieldVolume* Volume;
 	UPROPERTY(EditAnywhere, Category = "Agents")
-	int32 AgentCount = 100; //Temporary Value
+	int32 AgentCount = 10000; //Temporary Value
 	UPROPERTY(EditAnywhere, Category = "Agents")
 	UStaticMesh* AgentMesh;
 	UPROPERTY(VisibleAnywhere, Category = "Agents")
@@ -45,8 +46,13 @@ public:
 	float SeparationRadius = 80.f;
 	UPROPERTY(VisibleAnywhere, Category = "Agents")
 	float SeparationStrength = 1.5f;
+	UPROPERTY(VisibleAnywhere, Category = "Agents")
+	float MaxTurnRateDegreesPerSecond = 360.f;
 
 	TArray<FAgentData> Agents;
+	TArray<TArray<int32>> SeparationBuckets;
+	int32 BucketColumns = 0;
+	int32 BucketRows = 0;
 
 	AFlowFieldAgentManager();
 	void SpawnAgents();

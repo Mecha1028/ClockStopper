@@ -35,6 +35,8 @@ void AFlowFieldAgentManager::SpawnAgents() {
 	AgentInstances->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Agents.Reserve(AgentCount);
 
+	FVector GoalWorldPosition = Volume->Grid.CellToWorld(Volume->Goal.X, Volume->Goal.Y, Volume->GetActorLocation());
+
 	for (int32 i = 0; i < AgentCount; i++) {
 		// Temporary Random Spawning, will change later
 		int32 RandomX = FMath::RandRange(0, Volume->Grid.GridWidth - 1);
@@ -49,9 +51,11 @@ void AFlowFieldAgentManager::SpawnAgents() {
 
 		FAgentData NewAgent;
 		NewAgent.Position = WorldPosition;
-//		NewAgent.Speed = 300.f;
 		NewAgent.bActive = true;
+		FVector DirectionToGoal = GoalWorldPosition - WorldPosition;
+		NewAgent.HeadingYaw = FMath::Atan2(DirectionToGoal.Y, DirectionToGoal.X);
 		Agents.Emplace(NewAgent);
+
 
 		FTransform Transform(FRotator::ZeroRotator, WorldPosition, FVector(1.f));
 		AgentInstances->AddInstance(Transform);
@@ -71,6 +75,34 @@ void AFlowFieldAgentManager::Tick(float DeltaTime) {
 	}
 
 	const FVector Origin = Volume->GetActorLocation();
+
+	float BucketSize = SeparationRadius;
+	int32 NewColumns = FMath::CeilToInt((Volume->Grid.GridWidth * Volume->Grid.CellSize) / BucketSize);
+	int32 NewRows = FMath::CeilToInt((Volume->Grid.GridHeight * Volume->Grid.CellSize) / BucketSize);
+
+	if (NewColumns != BucketColumns || NewRows != BucketRows) {
+		BucketColumns = NewColumns;
+		BucketRows = NewRows;
+		SeparationBuckets.SetNum(BucketColumns * BucketRows);
+	}
+
+	for (TArray<int32>& Bucket : SeparationBuckets) {
+		Bucket.Reset();
+	}
+
+	for (int32 i = 0; i < Agents.Num(); i++) {
+		if (!Agents[i].bActive) {
+			continue;
+		}
+		float RelativeX = Agents[i].Position.X - Origin.X;
+		float RelativeY = Agents[i].Position.Y - Origin.Y;
+		int32 BucketColumn = FMath::FloorToInt(RelativeX / BucketSize);
+		int32 BucketRow = FMath::FloorToInt(RelativeY / BucketSize);
+		if (BucketColumn < 0 || BucketColumn >= BucketColumns || BucketRow < 0 || BucketRow >= BucketRows) {
+			continue;
+		}
+		SeparationBuckets[BucketRow * BucketColumns + BucketColumn].Add(i);
+	}
 
 	for (int32 i = 0; i < Agents.Num(); i++) {
 		if (!Agents[i].bActive) {
@@ -110,25 +142,52 @@ void AFlowFieldAgentManager::Tick(float DeltaTime) {
 		}
 
 		FVector2D SeparationDirection(0, 0);
-		for (int32 j = 0; j < Agents.Num(); j++) {
-			if (i == j) {
+		float RelativeX = Agents[i].Position.X - Origin.X;
+		float RelativeY = Agents[i].Position.Y - Origin.Y;
+		int32 OwnColumn = FMath::FloorToInt(RelativeX / BucketSize);
+		int32 OwnRow = FMath::FloorToInt(RelativeY / BucketSize);
+
+		for (int32 BucketColumn = OwnColumn - 1; BucketColumn <= OwnColumn + 1; BucketColumn++) {
+			if (BucketColumn < 0 || BucketColumn >= BucketColumns) {
 				continue;
 			}
-			if (!Agents[j].bActive) {
-				continue;
-			}
-			FVector2D ToNeighbour(Agents[j].Position.X - Agents[i].Position.X, Agents[j].Position.Y - Agents[i].Position.Y);
-			float Distance = ToNeighbour.Size();
-			if (Distance >= SeparationRadius) {
-				continue;
-			}
-			if (Distance <= 0.01) {
-				//SeparationDirection += FMath::RandRange(1, 5); //TO DO
-				continue;
+			for (int32 BucketRow = OwnRow - 1; BucketRow <= OwnRow + 1; BucketRow++) {
+				if (BucketRow < 0 || BucketRow >= BucketRows) {
+					continue;
+				}
+				const TArray<int32>& Bucket = SeparationBuckets[BucketRow * BucketColumns + BucketColumn];
+				for (int32 j : Bucket) {
+					if (i == j) {
+						continue;
+					}
+					FVector2D ToNeighbour(Agents[j].Position.X - Agents[i].Position.X, Agents[j].Position.Y - Agents[i].Position.Y);
+					float Distance = ToNeighbour.Size();
+					if (Distance >= SeparationRadius) {
+						continue;
+					}
+					if (Distance <= 0.01f) {
+						SeparationDirection += FVector2D(FMath::FRandRange(-1.f, 1.f), FMath::FRandRange(-1.f, 1.f));
+						continue;
+					}
+					float Weight = 1.f - (Distance / SeparationRadius);
+					SeparationDirection += (FVector2D(-ToNeighbour.X, -ToNeighbour.Y) / Distance) * Weight;
+				}
 			}
 		}
 
-		FVector ProposedPosition = Agents[i].Position + FVector(Sampled.X, Sampled.Y, 0.f) * Agents[i].Speed * DeltaTime;
+		FVector2D Combined = Sampled + SeparationDirection * SeparationStrength;
+		if (Combined.IsNearlyZero()) {
+			continue;
+		}
+		Combined.Normalize();
+		float DesiredYaw = FMath::Atan2(Combined.Y, Combined.X);
+		float DeltaYaw = FMath::FindDeltaAngleRadians(Agents[i].HeadingYaw, DesiredYaw);
+		float MaxDelta = FMath::DegreesToRadians(MaxTurnRateDegreesPerSecond) * DeltaTime;
+		float ClampedDelta = FMath::Clamp(DeltaYaw, -MaxDelta, MaxDelta);
+		Agents[i].HeadingYaw += ClampedDelta;
+		FVector2D SmoothedHeading(FMath::Cos(Agents[i].HeadingYaw), FMath::Sin(Agents[i].HeadingYaw));
+
+		FVector ProposedPosition = Agents[i].Position + FVector(SmoothedHeading.X, SmoothedHeading.Y, 0.f) * Agents[i].Speed * DeltaTime;
 		FVector StartPosition = Agents[i].Position;
 		if (Volume->Grid.IsWorldPositionWalkable(ProposedPosition,Origin)) {
 			Agents[i].Position = ProposedPosition;
@@ -155,7 +214,7 @@ void AFlowFieldAgentManager::Tick(float DeltaTime) {
 		else {
 			Agents[i].StuckFrames++;
 			if (Agents[i].StuckFrames <= UnstickThreshold) {
-				FVector PushDirection(-Sampled.X, -Sampled.Y, 0.f);
+				FVector PushDirection(-SmoothedHeading.X, -SmoothedHeading.Y, 0.f);
 				FVector PushPosition = Agents[i].Position + PushDirection * Agents[i].Speed * DeltaTime * 0.5f;
 				if (Volume->Grid.IsWorldPositionWalkable(PushPosition, Origin)) {
 					Agents[i].Position = PushPosition;

@@ -50,6 +50,11 @@ public:
 	UPROPERTY(EditAnywhere, Category = "FlowField|Debug")
 	bool bDebugDraw = true;
 
+	UPROPERTY(VisibleAnywhere)
+	UInstancedStaticMeshComponent* ArrowInstances;
+	UPROPERTY(EditAnywhere)
+	UStaticMesh* ArrowMesh;
+
 	FlowFieldGrid Grid;
 
 	UFUNCTION(BlueprintCallable)
