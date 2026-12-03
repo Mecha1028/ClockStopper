@@ -18,6 +18,7 @@ struct FAgentData {
 	bool bActive = true;
 	int32 StuckFrames = 0;
 	float HeadingYaw = 0.f;
+	float Health = 100.f; // Temporary Variable for pitch
 };
 
 class UStaticMesh;
@@ -36,18 +37,25 @@ public:
 	UStaticMesh* AgentMesh;
 	UPROPERTY(VisibleAnywhere, Category = "Agents")
 	UInstancedStaticMeshComponent* AgentInstances;
-	UPROPERTY(VisibleAnywhere, Category = "Agents")
+	UPROPERTY(EditAnywhere, Category = "Agents")
 	int32 UnstickThreshold = 10;
-	UPROPERTY(VisibleAnywhere, Category = "Agents")
+	UPROPERTY(EditAnywhere, Category = "Agents")
 	int32 UnstickSearchRadius = 2;
-	UPROPERTY(VisibleAnywhere, Category = "Agents")
+	UPROPERTY(EditAnywhere, Category = "Agents")
 	int32 ArrivalCellRadius = 1;
-	UPROPERTY(VisibleAnywhere, Category = "Agents")
+	UPROPERTY(EditAnywhere, Category = "Agents")
 	float SeparationRadius = 80.f;
-	UPROPERTY(VisibleAnywhere, Category = "Agents")
+	UPROPERTY(EditAnywhere, Category = "Agents")
 	float SeparationStrength = 1.5f;
-	UPROPERTY(VisibleAnywhere, Category = "Agents")
+	UPROPERTY(EditAnywhere, Category = "Agents")
 	float MaxTurnRateDegreesPerSecond = 360.f;
+	UPROPERTY(EditAnywhere, Category = "Agents")
+	float MaxHealth = 100.f;
+
+	UFUNCTION(BlueprintCallable)
+	void ApplyDamage(int32 AgentIndex, float Damage);
+	UFUNCTION(BlueprintCallable)
+	TArray<int32> GetAgentsInRadius(FVector Location, float Radius) const;
 
 	TArray<FAgentData> Agents;
 	TArray<TArray<int32>> SeparationBuckets;
@@ -60,4 +68,5 @@ public:
 protected:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaTime) override;
+	void HandleAgentDeath(int32 AgentIndex);
 };
