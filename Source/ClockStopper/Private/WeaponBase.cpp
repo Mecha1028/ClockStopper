@@ -15,12 +15,16 @@ void AWeaponBase::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	if (!WeaponData) return;
+	
 	CurrentAmmo = WeaponData->MaxAmmo;
 }
 
 // using
 void AWeaponBase::UseWeapon()
 {
+	if (!WeaponData) return;
+	
 	APawn* InstigatorPawn = GetInstigator();
 	if (!InstigatorPawn) return;
 
@@ -65,6 +69,8 @@ void AWeaponBase::UseWeapon()
 
 void AWeaponBase::FireProjectile(APawn* InstigatorPawn, FRotator SpawnRotation, FVector SpawnLocation, UWorld* World)
 {
+	if (!WeaponData) return;
+	
 	FActorSpawnParameters SpawnParams;
 	SpawnParams.Owner = this;
 	SpawnParams.Instigator = InstigatorPawn;
@@ -78,6 +84,8 @@ void AWeaponBase::FireProjectile(APawn* InstigatorPawn, FRotator SpawnRotation, 
 // reloading
 void AWeaponBase::AttemptReloadWeapon()
 {
+	if (!WeaponData) return;
+	
 	APawn* InstigatorPawn = GetInstigator();
 	if (!InstigatorPawn || !WeaponData) return;
 
@@ -102,6 +110,8 @@ void AWeaponBase::AttemptReloadWeapon()
 
 void AWeaponBase::FinishReloadWeapon()
 {
+	if (!WeaponData) return;
+	
 	APawn* InstigatorPawn = GetInstigator();
 	if (!InstigatorPawn) return;
 
