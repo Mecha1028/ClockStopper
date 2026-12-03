@@ -15,7 +15,7 @@ void AWeaponBase::BeginPlay()
 {
 	Super::BeginPlay();
 	
-	CurrentAmmo = WeaponData->MaxAmmo;
+	//CurrentAmmo = WeaponData->MaxAmmo;
 }
 
 // using
