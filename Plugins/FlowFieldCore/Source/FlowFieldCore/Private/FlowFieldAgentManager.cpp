@@ -52,6 +52,7 @@ void AFlowFieldAgentManager::SpawnAgents() {
 		FAgentData NewAgent;
 		NewAgent.Position = WorldPosition;
 		NewAgent.bActive = true;
+		NewAgent.Health = MaxHealth; // Temporary for pitch
 		FVector DirectionToGoal = GoalWorldPosition - WorldPosition;
 		NewAgent.HeadingYaw = FMath::Atan2(DirectionToGoal.Y, DirectionToGoal.X);
 		Agents.Emplace(NewAgent);
@@ -61,6 +62,39 @@ void AFlowFieldAgentManager::SpawnAgents() {
 		AgentInstances->AddInstance(Transform);
 	}
 }
+// ------------------------------Temporary Functions ------------------------------------------
+TArray<int32> AFlowFieldAgentManager::GetAgentsInRadius(FVector Location, float Radius) const {
+	TArray<int32> Result;
+	for (int32 i = 0; i < Agents.Num(); i++) {
+		if (Agents[i].Health <= 0.f) {
+			continue;
+		}
+		if (FVector::DistSquared2D(Agents[i].Position, Location) < Radius * Radius) {
+			Result.Add(i);
+		}
+	}
+	return Result;
+}
+
+void AFlowFieldAgentManager::ApplyDamage(int32 AgentIndex, float Damage) {
+	if (AgentIndex < 0 || AgentIndex >= Agents.Num()) {
+		return;
+	}
+	if (Agents[AgentIndex].Health <= 0.f) {
+		return;
+	}
+	Agents[AgentIndex].Health -= Damage;
+	if (Agents[AgentIndex].Health <= 0) {
+		HandleAgentDeath(AgentIndex);
+	}
+}
+
+void AFlowFieldAgentManager::HandleAgentDeath(int32 AgentIndex) {
+	Agents[AgentIndex].bActive = false;
+	FTransform DeadTransform(FRotator::ZeroRotator, Agents[AgentIndex].Position, FVector(0.001f));
+	AgentInstances->UpdateInstanceTransform(AgentIndex, DeadTransform, true, true, true);
+}
+// ------------------------------Temporary Functions ------------------------------------------
 
 void AFlowFieldAgentManager::Tick(float DeltaTime) {
 	Super::Tick(DeltaTime);
