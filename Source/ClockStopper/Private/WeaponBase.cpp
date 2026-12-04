@@ -15,15 +15,22 @@ void AWeaponBase::BeginPlay()
 {
 	Super::BeginPlay();
 	
-	if (!WeaponData) return;
+	if (!WeaponData) GetWeaponData();
 	
 	CurrentAmmo = WeaponData->MaxAmmo;
+}
+
+void AWeaponBase::GetWeaponData() // todo move this to weapon manager instead
+{
+	if (WeaponData.IsNull() || WeaponData.IsValid()) return;
+	
+	WeaponData.LoadSynchronous();
 }
 
 // using
 void AWeaponBase::UseWeapon()
 {
-	if (!WeaponData) return;
+	if (!WeaponData) GetWeaponData();
 	
 	APawn* InstigatorPawn = GetInstigator();
 	if (!InstigatorPawn) return;
@@ -69,7 +76,7 @@ void AWeaponBase::UseWeapon()
 
 void AWeaponBase::FireProjectile(APawn* InstigatorPawn, FRotator SpawnRotation, FVector SpawnLocation, UWorld* World)
 {
-	if (!WeaponData) return;
+	if (!WeaponData) GetWeaponData();
 	
 	FActorSpawnParameters SpawnParams;
 	SpawnParams.Owner = this;
@@ -84,7 +91,7 @@ void AWeaponBase::FireProjectile(APawn* InstigatorPawn, FRotator SpawnRotation, 
 // reloading
 void AWeaponBase::AttemptReloadWeapon()
 {
-	if (!WeaponData) return;
+	if (!WeaponData) GetWeaponData();
 	
 	APawn* InstigatorPawn = GetInstigator();
 	if (!InstigatorPawn || !WeaponData) return;
@@ -110,7 +117,7 @@ void AWeaponBase::AttemptReloadWeapon()
 
 void AWeaponBase::FinishReloadWeapon()
 {
-	if (!WeaponData) return;
+	if (!WeaponData) GetWeaponData();
 	
 	APawn* InstigatorPawn = GetInstigator();
 	if (!InstigatorPawn) return;
