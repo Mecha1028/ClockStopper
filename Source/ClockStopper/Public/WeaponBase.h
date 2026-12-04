@@ -40,6 +40,9 @@ protected:
 	UFUNCTION()
 	void FinishReloadWeapon();
 	
+	UFUNCTION()
+	void GetWeaponData();
+	
 	FTimerHandle ReloadTimerHandle;
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")

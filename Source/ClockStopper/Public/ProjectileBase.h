@@ -27,9 +27,6 @@ public:
 	
 	UPROPERTY(EditAnywhere)
 	AFlowFieldAgentManager* AgentManager;
-	
-	UFUNCTION(BlueprintCallable)
-	void OnCollide();
 
 protected:
 	virtual void BeginPlay() override;
