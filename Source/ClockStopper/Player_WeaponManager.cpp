@@ -48,6 +48,11 @@ void UPlayer_WeaponManager::SetActiveWeapon(AWeaponBase* TargetWeapon)
 	ActiveWeapon = TargetWeapon;
 }
 
+AWeaponBase* UPlayer_WeaponManager::GetActiveWeapon()
+{
+	return ActiveWeapon;
+}
+
 void UPlayer_WeaponManager::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
