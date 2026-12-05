@@ -36,6 +36,9 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	void SetActiveWeapon(AWeaponBase* TargetWeapon);
+	
+	UFUNCTION(BlueprintCallable)
+	AWeaponBase* GetActiveWeapon();
 
 protected:
 	virtual void BeginPlay() override;
