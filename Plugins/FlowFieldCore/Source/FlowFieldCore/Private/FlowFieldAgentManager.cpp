@@ -2,6 +2,7 @@
 #include "FlowFieldVolume.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Kismet/GameplayStatics.h"
 
 AFlowFieldAgentManager::AFlowFieldAgentManager() {
 	PrimaryActorTick.bCanEverTick = true;
@@ -16,6 +17,11 @@ void AFlowFieldAgentManager::BeginPlay() {
 }
 
 void AFlowFieldAgentManager::SpawnAgents() {
+	if (!Volume && VolumeClass) {
+		Volume = Cast<AFlowFieldVolume>(
+			UGameplayStatics::GetActorOfClass(GetWorld(), VolumeClass)
+		);
+	}
 	if (!Volume) {
 		return;
 	}

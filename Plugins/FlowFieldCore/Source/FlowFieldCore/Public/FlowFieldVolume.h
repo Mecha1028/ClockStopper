@@ -42,7 +42,7 @@ public:
 	UPROPERTY(EditAnywhere, Category = "FlowField|Goal")
 	FIntPoint Goal = FIntPoint(32, 32); // 32 is temporary for testing
 	UPROPERTY(EditAnywhere, Category = "FlowField|Goal")
-	AActor* GoalActor;
+	TSubclassOf<AActor> GoalActorClass;
 	UPROPERTY(EditAnywhere, Category = "FlowField|Goal")
 	float RebuildInterval = 0.2f;
 

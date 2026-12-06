@@ -30,6 +30,8 @@ class FLOWFIELDCORE_API AFlowFieldAgentManager : public AActor {
 	GENERATED_BODY()
 public:
 	UPROPERTY(EditAnywhere, Category = "Agents")
+	TSubclassOf<AFlowFieldVolume> VolumeClass;
+	UPROPERTY(VisibleAnywhere, Category = "Agents")
 	AFlowFieldVolume* Volume;
 	UPROPERTY(EditAnywhere, Category = "Agents")
 	int32 AgentCount = 10000; //Temporary Value

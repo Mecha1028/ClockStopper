@@ -1,5 +1,6 @@
 #include "FlowFieldVolume.h"
 #include "DrawDebugHelpers.h"
+#include "Kismet/GameplayStatics.h"
 
 AFlowFieldVolume::AFlowFieldVolume() {
 	PrimaryActorTick.bCanEverTick = true;
@@ -29,7 +30,7 @@ void AFlowFieldVolume::BeginPlay() {
 
 void AFlowFieldVolume::Tick(float DeltaTime) {
 	Super::Tick(DeltaTime);
-	if (!GoalActor) {
+	if (!GoalActorClass) {
 		return;
 	}
 
@@ -38,6 +39,11 @@ void AFlowFieldVolume::Tick(float DeltaTime) {
 		return;
 	}
 	TimeSinceRebuild = 0.f;
+	AActor* GoalActor = UGameplayStatics::GetActorOfClass(GetWorld(), GoalActorClass);
+	if (!GoalActor) {
+		return;
+	}
+
 	int32 GoalX, GoalY;
 	if (!Grid.WorldToCell(GoalActor->GetActorLocation(), GetActorLocation(), GoalX, GoalY)) {
 		return;
