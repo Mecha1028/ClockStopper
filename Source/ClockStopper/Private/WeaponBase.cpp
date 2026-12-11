@@ -20,13 +20,6 @@ void AWeaponBase::BeginPlay()
 	CurrentAmmo = WeaponData->MaxAmmo;
 }
 
-void AWeaponBase::GetWeaponData() // todo move this to weapon manager instead
-{
-	if (WeaponData.IsNull() || WeaponData.IsValid()) return;
-	
-	WeaponData.LoadSynchronous();
-}
-
 // using
 void AWeaponBase::UseWeapon()
 {
