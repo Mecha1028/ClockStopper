@@ -1,10 +1,11 @@
 #pragma once
 
-#include <WeaponBase.h>
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "Player_WeaponManager.generated.h"
 
+class AWeaponBase;
+class UPDA_Weapons;
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class CLOCKSTOPPER_API UPlayer_WeaponManager : public UActorComponent
@@ -20,11 +21,19 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	bool bIsReloading;
 
+	bool bTriggerReleased = true;
+
+	// helpers
 	UFUNCTION(BlueprintCallable)
 	UPDA_Weapons* GetWeaponData(AWeaponBase* TargetWeapon);
 	
-	bool bTriggerReleased = true;
+	UFUNCTION(BlueprintCallable)
+	void SetActiveWeapon(AWeaponBase* TargetWeapon);
 
+	UFUNCTION(BlueprintCallable)
+	AWeaponBase* GetActiveWeapon();
+
+	// using
 	UFUNCTION(BlueprintCallable)
 	void UseActiveWeapon();
 	
@@ -34,17 +43,12 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void ReloadActiveWeapon();
 
-	UFUNCTION(BlueprintCallable)
-	void SetActiveWeapon(AWeaponBase* TargetWeapon);
-	
-	UFUNCTION(BlueprintCallable)
-	AWeaponBase* GetActiveWeapon();
+	UFUNCTION()
+	void FireProjectile(APawn* InstigatorPawn, AWeaponBase* Weapon, UClass* WeaponProjectile, FRotator SpawnRotation, FVector SpawnLocation, UWorld* World);
 
 protected:
 	virtual void BeginPlay() override;
 	
 public:	
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
-
-		
 };

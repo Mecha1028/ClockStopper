@@ -5,6 +5,8 @@
 #include "PDA_Weapons.h"
 #include "WeaponBase.generated.h"
 
+class UPlayer_WeaponManager;
+
 UCLASS()
 class CLOCKSTOPPER_API AWeaponBase : public AActor
 {
@@ -18,7 +20,7 @@ public:
 	
 	UFUNCTION()
 	void AttemptReloadWeapon();
-	
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
 	TSoftObjectPtr<UPDA_Weapons> WeaponData;
 	
@@ -29,19 +31,21 @@ public:
 	int32 CurrentAmmo;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
-	int32 FireCooldown;
+	float FireCooldown;
 	
 protected:
 	virtual void BeginPlay() override;
 	
 	UFUNCTION()
-	void FireProjectile(APawn* InstigatorPawn, FRotator SpawnRotation, FVector SpawnLocation, UWorld* World);
+	void AttemptFireProjectile(APawn* InstigatorPawn, FRotator SpawnRotation, FVector SpawnLocation, UWorld* World);
 	
 	UFUNCTION()
 	void FinishReloadWeapon();
 	
 	UFUNCTION()
-	void GetWeaponData();
+	void LoadWeaponData();
+	
+	UPlayer_WeaponManager* WeaponManager;
 	
 	FTimerHandle ReloadTimerHandle;
 	
@@ -50,5 +54,4 @@ protected:
 
 public:	
 	virtual void Tick(float DeltaTime) override;
-
 };
